@@ -23,6 +23,7 @@ import {
   valueToAnimationDuration,
   valueToColor,
 } from './flow-engine.js';
+import { resolveTemplate } from './template-results.js';
 import type {
   Anchor,
   AnnotationConfig,
@@ -40,7 +41,6 @@ import type {
 export type Handlers = {
   onMoreInfo: (entityId: string) => void;
   onToggle: (entityId: string) => void;
-  resolveNodeLabel: (label: string | null | undefined) => string | null | undefined;
 };
 
 const NODE_DEFAULT_W = 150;
@@ -344,7 +344,7 @@ function renderNode(
     return unit ? `${value} ${unit}` : value;
   });
 
-  const title = handlers.resolveNodeLabel(node.label) ?? id;
+  const title = resolveTemplate(node.label, hass) ?? id;
   const cx = b.x + b.w / 2;
 
   // Lay out vertically from the top of the tile.

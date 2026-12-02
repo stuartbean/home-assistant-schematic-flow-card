@@ -4,6 +4,7 @@
  * Nothing in this file touches the DOM or Lit. Unit-test at will.
  */
 
+import { resolveTemplate } from './template-results.js';
 import type {
   AnimationBinding,
   ColorBinding,
@@ -227,6 +228,9 @@ export function resolveDisplayValue(
   display: EntityDisplay,
   hass: HomeAssistant | null | undefined,
 ): string {
+  if (typeof display.value === 'string' && display.value !== '') {
+    return resolveTemplate(display.value, hass) || '—';
+  }
   const entity = getEntity(hass, display.entity);
   if (!entity || UNAVAILABLE_STATES.has(entity.state)) return '—';
   return entity.state;

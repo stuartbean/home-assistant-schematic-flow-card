@@ -88,7 +88,10 @@ function isTemplate(value: unknown): value is string {
 
 export function resolveTemplate(
   value: string | null | undefined,
-  templateResults: TemplateResults,
+  hass: HomeAssistant | null | undefined,
 ): string | null | undefined {
-  return isTemplate(value) ? templateResults.get(value) : value;
+  if (!hass || !('templateResults' in hass) || !(hass.templateResults instanceof TemplateResults)) {
+    return value;
+  }
+  return isTemplate(value) ? hass.templateResults.get(value) : value;
 }

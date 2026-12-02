@@ -68,6 +68,8 @@ export interface AnimationBinding {
  */
 export interface EntityDisplay {
   entity: string;
+  /** Override the entity's state. */
+  value?: string;
   /** Override the entity's friendly_name. */
   label?: string;
   /** MDI icon (e.g. "mdi:thermometer"). */

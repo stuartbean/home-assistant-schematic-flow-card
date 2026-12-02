@@ -3,7 +3,7 @@ import { customElement, property, state } from 'lit/decorators.js';
 
 import './editor.js';
 import { styles } from './styles.js';
-import { resolveTemplate, TemplateResults } from './template-results.js';
+import { TemplateResults } from './template-results.js';
 import type { HomeAssistant, SchematicFlowCardConfig } from './types.js';
 import {
   renderAnnotations,
@@ -142,7 +142,6 @@ export class SchematicFlowCard extends LitElement {
   }
 
   private _handlers: Handlers = {
-    resolveNodeLabel: (label) => resolveTemplate(label, this._templateResults),
     onMoreInfo: (entityId: string) => this._fireMoreInfo(entityId),
     onToggle: (entityId: string) => {
       if (!this.hass) return;
@@ -165,7 +164,7 @@ export class SchematicFlowCard extends LitElement {
   override render(): TemplateResult {
     if (!this._config) return html`<ha-card></ha-card>`;
     const config = this._config;
-    const hass = this.hass ?? null;
+    const hass = this.hass ? { ...this.hass, templateResults: this._templateResults } : null;
     const { width, height } = config.canvas;
 
     return html`
