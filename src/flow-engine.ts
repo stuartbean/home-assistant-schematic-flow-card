@@ -4,6 +4,7 @@
  * Nothing in this file touches the DOM or Lit. Unit-test at will.
  */
 
+import type { TemplateResults } from './template-results.js';
 import type {
   AnimationBinding,
   ColorBinding,
@@ -234,8 +235,8 @@ export function resolveDisplayValue(
 
 export function resolveTemplate(
   value: string | null | undefined,
-  hass: HomeAssistant | null | undefined,
+  templateResults?: TemplateResults,
 ): string | null | undefined {
   if (value == null) return value;
-  return hass?.templateResults?.get(value) ?? value;
+  return templateResults?.get(value) ?? value;
 }

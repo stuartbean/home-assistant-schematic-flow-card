@@ -2,6 +2,13 @@ import type { ReactiveController, ReactiveControllerHost } from 'lit';
 
 import type { HomeAssistant } from './types.js';
 
+type TemplateConnection = {
+  subscribeMessage: (
+    callback: (event: { result: unknown } | { error: string; level: string }) => void,
+    message: { type: 'render_template'; template: string; report_errors: boolean },
+  ) => Promise<() => Promise<void>>;
+};
+
 type TemplateSubscription = {
   value?: string;
   unsubscribe?: Promise<() => Promise<void>>;
@@ -9,12 +16,12 @@ type TemplateSubscription = {
 
 export class TemplateResults implements ReactiveController {
   private _connected = false;
-  private _connection?: HomeAssistant['connection'];
+  private _connection?: TemplateConnection;
   private readonly _subscriptions = new Map<string, TemplateSubscription>();
 
   constructor(
     private readonly _host: ReactiveControllerHost,
-    private readonly _getConnection: () => HomeAssistant['connection'],
+    private readonly _getHass: () => (HomeAssistant & { connection?: TemplateConnection }) | undefined,
   ) {
     this._host.addController(this);
   }
@@ -68,7 +75,7 @@ export class TemplateResults implements ReactiveController {
   }
 
   hostUpdate(): void {
-    const connection = this._getConnection();
+    const connection = this._getHass()?.connection;
     if (!this._connected || connection === this._connection) return;
 
     this.clear();
