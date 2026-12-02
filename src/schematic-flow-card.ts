@@ -2,9 +2,8 @@ import { LitElement, html, svg, nothing, type TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 
 import './editor.js';
-import { resolveTemplate } from './flow-engine.js';
 import { styles } from './styles.js';
-import { TemplateResults } from './template-results.js';
+import { resolveTemplate, TemplateResults } from './template-results.js';
 import type { HomeAssistant, SchematicFlowCardConfig } from './types.js';
 import {
   renderAnnotations,

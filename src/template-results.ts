@@ -27,7 +27,6 @@ export class TemplateResults implements ReactiveController {
   }
 
   get(template: string): string {
-    if (!/\{[{%#]/.test(template)) return template;
     const existing = this._subscriptions.get(template);
     if (existing) return existing.value ?? '';
     if (!this._connection) return '';
@@ -44,7 +43,7 @@ export class TemplateResults implements ReactiveController {
         const { result } = event;
         subscription.value = result == null || typeof result === 'object'
           ? undefined
-          : String(result).trim();
+          : String(result);
       }
       this._host.requestUpdate();
     }, { type: 'render_template', template, report_errors: true });
@@ -81,4 +80,15 @@ export class TemplateResults implements ReactiveController {
     this.clear();
     this._connection = connection;
   }
+}
+
+function isTemplate(value: unknown): value is string {
+  return typeof value === 'string' && /\{[{%#]/.test(value);
+}
+
+export function resolveTemplate(
+  value: string | null | undefined,
+  templateResults: TemplateResults,
+): string | null | undefined {
+  return isTemplate(value) ? templateResults.get(value) : value;
 }

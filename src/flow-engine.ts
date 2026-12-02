@@ -4,7 +4,6 @@
  * Nothing in this file touches the DOM or Lit. Unit-test at will.
  */
 
-import type { TemplateResults } from './template-results.js';
 import type {
   AnimationBinding,
   ColorBinding,
@@ -231,12 +230,4 @@ export function resolveDisplayValue(
   const entity = getEntity(hass, display.entity);
   if (!entity || UNAVAILABLE_STATES.has(entity.state)) return '—';
   return entity.state;
-}
-
-export function resolveTemplate(
-  value: string | null | undefined,
-  templateResults?: TemplateResults,
-): string | null | undefined {
-  if (value == null) return value;
-  return templateResults?.get(value) ?? value;
 }
