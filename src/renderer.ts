@@ -19,6 +19,7 @@ import {
   resolveFriendlyName,
   resolveGate,
   resolveScale,
+  resolveTemplate,
   resolveUnit,
   valueToAnimationDuration,
   valueToColor,
@@ -343,7 +344,7 @@ function renderNode(
     return unit ? `${value} ${unit}` : value;
   });
 
-  const title = node.label ?? id;
+  const title = resolveTemplate(node.label, hass) ?? id;
   const cx = b.x + b.w / 2;
 
   // Lay out vertically from the top of the tile.

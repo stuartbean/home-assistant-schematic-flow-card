@@ -5,8 +5,17 @@
  * container while preserving aspect ratio.
  */
 
+import type { TemplateResults } from './template-results.js';
+
 export type HomeAssistant = {
   states: Record<string, HassEntity>;
+  templateResults?: TemplateResults;
+  connection?: {
+    subscribeMessage: (
+      callback: (event: { result: unknown } | { error: string; level: string }) => void,
+      message: { type: 'render_template'; template: string; report_errors: boolean },
+    ) => Promise<() => Promise<void>>;
+  };
   callService: (
     domain: string,
     service: string,

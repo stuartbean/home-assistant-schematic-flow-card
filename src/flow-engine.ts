@@ -231,3 +231,11 @@ export function resolveDisplayValue(
   if (!entity || UNAVAILABLE_STATES.has(entity.state)) return '—';
   return entity.state;
 }
+
+export function resolveTemplate(
+  value: string | null | undefined,
+  hass: HomeAssistant | null | undefined,
+): string | null | undefined {
+  if (value == null) return value;
+  return hass?.templateResults?.get(value) ?? value;
+}

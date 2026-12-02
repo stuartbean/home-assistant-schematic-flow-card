@@ -3,6 +3,7 @@ import { customElement, property, state } from 'lit/decorators.js';
 
 import './editor.js';
 import { styles } from './styles.js';
+import { TemplateResults } from './template-results.js';
 import type { HomeAssistant, SchematicFlowCardConfig } from './types.js';
 import {
   renderAnnotations,
@@ -48,6 +49,8 @@ export class SchematicFlowCard extends LitElement {
 
   @state() private _config?: SchematicFlowCardConfig;
 
+  private readonly _templateResults = new TemplateResults(this, () => this.hass?.connection);
+
   setConfig(config: SchematicFlowCardConfig): void {
     if (!config) throw new Error('Invalid configuration');
     if (!config.canvas || !config.canvas.width || !config.canvas.height) {
@@ -59,6 +62,7 @@ export class SchematicFlowCard extends LitElement {
     if (!Array.isArray(config.pipes)) {
       throw new Error('pipes must be an array');
     }
+    if (this._config !== config) this._templateResults.clear();
     this._config = config;
   }
 
@@ -160,7 +164,7 @@ export class SchematicFlowCard extends LitElement {
   override render(): TemplateResult {
     if (!this._config) return html`<ha-card></ha-card>`;
     const config = this._config;
-    const hass = this.hass ?? null;
+    const hass = this.hass ? { ...this.hass, templateResults: this._templateResults } : null;
     const { width, height } = config.canvas;
 
     return html`
