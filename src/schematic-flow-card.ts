@@ -3,7 +3,7 @@ import { customElement, property, state } from 'lit/decorators.js';
 
 import './editor.js';
 import { styles } from './styles.js';
-import { TemplateResults } from './template-results.js';
+import { resolveTemplate, TemplateResults } from './template-results.js';
 import type { HomeAssistant, SchematicFlowCardConfig } from './types.js';
 import {
   renderAnnotations,
@@ -170,7 +170,7 @@ export class SchematicFlowCard extends LitElement {
     return html`
       <ha-card>
         <div class="content">
-          ${this._renderHeader(config)}
+          ${this._renderHeader(config, hass)}
           ${renderHeaderChips(config.header_chips, hass, this._handlers)}
           <svg
             class="diagram"
@@ -191,17 +191,20 @@ export class SchematicFlowCard extends LitElement {
 
   private _renderHeader(
     config: SchematicFlowCardConfig,
+    hass: HomeAssistant | null,
   ): TemplateResult | typeof nothing {
-    if (!config.title && !config.subtitle) return nothing;
+    const title = resolveTemplate(config.title, hass);
+    const subtitle = resolveTemplate(config.subtitle, hass);
+    if (!title && !subtitle) return nothing;
     return html`
       <div class="header">
         <div class="header__icon">
           <ha-icon icon="mdi:pipe"></ha-icon>
         </div>
         <div class="header__text">
-          ${config.title ? html`<div class="header__title">${config.title}</div>` : nothing}
-          ${config.subtitle
-            ? html`<div class="header__subtitle">${config.subtitle}</div>`
+          ${title ? html`<div class="header__title">${title}</div>` : nothing}
+          ${subtitle
+            ? html`<div class="header__subtitle">${subtitle}</div>`
             : nothing}
         </div>
       </div>
