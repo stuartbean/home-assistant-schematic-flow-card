@@ -411,6 +411,7 @@ function renderNodeControl(
 ): SVGTemplateResult {
   const entity = getEntity(hass, control.entity);
   const on = entity?.state === 'on';
+  const label = resolveTemplate(control.label, hass);
   return svg`
     <g class="control ${on ? 'control--on' : ''}"
        transform="translate(${cx}, ${cy})"
@@ -423,8 +424,8 @@ function renderNodeControl(
        tabindex="0">
       <rect class="control__track" x="-22" y="-12" width="44" height="24" rx="12" ry="12" />
       <circle class="control__thumb" cx=${on ? 10 : -10} cy="0" r="9" />
-      ${control.label
-        ? svg`<text class="control__label" x="0" y="26" text-anchor="middle">${control.label}</text>`
+      ${label
+        ? svg`<text class="control__label" x="0" y="26" text-anchor="middle">${label}</text>`
         : nothing}
     </g>
   `;
