@@ -443,7 +443,7 @@ export function renderHeaderChips(
       ${chips.map((raw) => {
         const chip = expandEntityDisplay(raw) as HeaderChipConfig;
         const available = isEntityAvailable(hass, chip.entity);
-        const value = available ? resolveDisplayValue(chip, hass) : '—';
+        const value = resolveDisplayValue(chip, hass);
         const unit = available ? resolveUnit(chip, hass) : '';
         const labelText = resolveFriendlyName(chip, hass);
         const icon = resolveTemplate(chip.icon, hass);
