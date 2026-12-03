@@ -11,6 +11,7 @@ import type {
   ColorStop,
   EntityDisplay,
   EntityDisplayInput,
+  EntityStateInput,
   GateConfig,
   HassEntity,
   HomeAssistant,
@@ -59,8 +60,18 @@ export function getEntity(
 /** Numeric state or null if the entity is missing / unavailable / not numeric. */
 export function numericState(
   hass: HomeAssistant | null | undefined,
-  entityId: string | undefined,
+  input: EntityStateInput | null | undefined,
 ): number | null {
+  if (input == null || (typeof input === 'string' && input.trim() === '')) return null;
+
+  if (typeof input !== 'string' && input.value?.trim()) {
+    const value = resolveTemplate(input.value, hass);
+    if (!value?.trim()) return null;
+    const n = Number(value);
+    return Number.isFinite(n) ? n : null;
+  }
+
+  const entityId = typeof input === 'string' ? input : input.entity;
   const entity = getEntity(hass, entityId);
   if (!entity) return null;
   if (UNAVAILABLE_STATES.has(entity.state)) return null;
@@ -218,7 +229,10 @@ export function resolveFriendlyName(
   display: EntityDisplay,
   hass: HomeAssistant | null | undefined,
 ): string {
-  if (display.label) return display.label;
+  const label = display.label;
+  if (label != null) {
+    return resolveTemplate(label, hass) ?? '';
+  }
   const entity = getEntity(hass, display.entity);
   return entity?.attributes?.friendly_name ?? display.entity;
 }

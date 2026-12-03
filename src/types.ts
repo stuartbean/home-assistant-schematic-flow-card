@@ -40,21 +40,27 @@ export interface ColorStop {
   color: string;
 }
 
-export interface ColorBinding {
-  /**
-   * Entity whose numeric state drives the color. If omitted, the parent
-   * object's entity (e.g. the pipe's animation entity) is used.
-   */
-  entity?: string;
+export interface EntityState {
+  entity: string;
+  /** Override the entity's state. */
+  value?: string;
+}
+
+export type EntityStateInput = string | Partial<EntityState>;
+
+/**
+ * Entity whose numeric state drives the color. If omitted, the parent
+ * object's entity (e.g. the pipe's animation entity) is used.
+ */
+export interface ColorBinding extends Partial<EntityState> {
   /** Named preset or the literal string 'auto' (alias of named 'temperature'). */
   scale?: NamedScale | 'auto';
   /** Explicit stops — overrides `scale` if present. Must be sorted ascending by `at`. */
   stops?: ColorStop[];
 }
 
-export interface AnimationBinding {
-  /** Entity whose numeric state drives the dash animation speed. */
-  entity: string;
+/** Entity whose numeric state drives the dash animation speed. */
+export interface AnimationBinding extends EntityState {
   /** Value at which the animation is effectively stopped. Default 0. */
   min?: number;
   /** Value at which the animation runs at max speed. Required. */
@@ -66,10 +72,7 @@ export interface AnimationBinding {
  * free annotations), we use this shape. A bare string is shorthand for
  * `{ entity: <string> }`.
  */
-export interface EntityDisplay {
-  entity: string;
-  /** Override the entity's state. */
-  value?: string;
+export interface EntityDisplay extends EntityState {
   /** Override the entity's friendly_name. */
   label?: string;
   /** MDI icon (e.g. "mdi:thermometer"). */

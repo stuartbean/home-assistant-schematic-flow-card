@@ -234,20 +234,18 @@ export function renderPipes(
     const d = polylineToPath(points);
 
     const gateOpen = resolveGate(hass, pipe.gated_by);
-    const colorBinding = pipe.color;
-    const colorEntity = colorBinding?.entity ?? pipe.animation?.entity;
-    const colorValue = numericState(hass, colorEntity);
-    const stops = resolveScale(colorBinding);
+    const colorValue = numericState(hass, pipe.color) ?? numericState(hass, pipe.animation);
+    const stops = resolveScale(pipe.color);
     const color = gateOpen
       ? (valueToColor(colorValue, stops) ?? 'var(--primary-color)')
       : INACTIVE_COLOR;
 
-    const animValue = numericState(hass, pipe.animation?.entity);
+    const animValue = numericState(hass, pipe.animation);
     const duration = gateOpen ? valueToAnimationDuration(animValue, pipe.animation) : null;
     const animate = duration != null;
 
     const clickTarget =
-      colorEntity ?? pipe.animation?.entity ?? normalizeGate(pipe.gated_by)?.entity;
+      pipe.color?.entity ?? pipe.animation?.entity ?? normalizeGate(pipe.gated_by)?.entity;
 
     const onClick = clickTarget
       ? () => handlers.onMoreInfo(clickTarget)
@@ -323,7 +321,7 @@ function renderNode(
 
   let tint: string | null = null;
   if (node.color) {
-    const val = numericState(hass, node.color.entity);
+    const val = numericState(hass, node.color);
     tint = valueToColor(val, resolveScale(node.color));
   }
 
@@ -345,6 +343,7 @@ function renderNode(
   });
 
   const title = resolveTemplate(node.label, hass) ?? id;
+  const icon = resolveTemplate(node.icon, hass);
   const cx = b.x + b.w / 2;
 
   // Lay out vertically from the top of the tile.
@@ -365,7 +364,7 @@ function renderNode(
       <circle class="node__icon-bg"
               cx=${cx} cy=${iconCy} r=${ICON_DIAMETER / 2}
               style=${tint ? `fill: ${tint};` : ''} />
-      ${node.icon
+      ${icon
         ? svg`
           <foreignObject
             x=${cx - ICON_DIAMETER / 2}
@@ -374,7 +373,7 @@ function renderNode(
             height=${ICON_DIAMETER}
           >
             <div xmlns="http://www.w3.org/1999/xhtml" class="node__icon-wrap">
-              <ha-icon icon=${node.icon}></ha-icon>
+              <ha-icon icon=${icon}></ha-icon>
             </div>
           </foreignObject>`
         : nothing}
@@ -446,10 +445,11 @@ export function renderHeaderChips(
         const available = isEntityAvailable(hass, chip.entity);
         const value = available ? resolveDisplayValue(chip, hass) : '—';
         const unit = available ? resolveUnit(chip, hass) : '';
-        const labelText = chip.label ?? resolveFriendlyName(chip, hass);
+        const labelText = resolveFriendlyName(chip, hass);
+        const icon = resolveTemplate(chip.icon, hass);
         let color: string | null = null;
         if (chip.color) {
-          const n = numericState(hass, chip.color.entity ?? chip.entity);
+          const n = numericState(hass, chip.color) ?? numericState(hass, chip);
           color = valueToColor(n, resolveScale(chip.color));
         }
         return html`
@@ -458,8 +458,8 @@ export function renderHeaderChips(
             style=${color ? `--chip-accent: ${color};` : ''}
             @click=${() => handlers.onMoreInfo(chip.entity)}
           >
-            ${chip.icon
-              ? html`<ha-icon class="chip__icon" icon=${chip.icon}></ha-icon>`
+            ${icon
+              ? html`<ha-icon class="chip__icon" icon=${icon}></ha-icon>`
               : nothing}
             <span class="chip__label">${labelText}</span>
             ${chip.hide_value
