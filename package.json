@@ -1,6 +1,6 @@
 {
   "name": "schematic-flow-card",
-  "version": "0.1.0",
+  "version": "0.2.0-beta.2",
   "description": "A P&ID-style schematic flow card for Home Assistant. Author nodes and pipes in YAML with explicit coordinates; bind to any entity domain.",
   "type": "module",
   "main": "dist/schematic-flow-card.js",
