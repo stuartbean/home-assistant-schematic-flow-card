@@ -88,6 +88,13 @@ export function isEntityAvailable(
   return !UNAVAILABLE_STATES.has(entity.state);
 }
 
+export function colorSource(
+  binding: ColorBinding | undefined,
+  parent: EntityStateInput | undefined,
+): EntityStateInput | undefined {
+  return binding?.entity != null || binding?.value?.trim() ? binding : parent;
+}
+
 export function resolveScale(binding: ColorBinding | undefined): ColorStop[] | null {
   if (!binding) return null;
   if (binding.stops && binding.stops.length > 0) return binding.stops;

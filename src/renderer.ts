@@ -8,6 +8,7 @@
 import { svg, html, nothing, type SVGTemplateResult, type TemplateResult } from 'lit';
 
 import {
+  colorSource,
   expandEntityDisplay,
   expandPipeLabel,
   getEntity,
@@ -234,7 +235,7 @@ export function renderPipes(
     const d = polylineToPath(points);
 
     const gateOpen = resolveGate(hass, pipe.gated_by);
-    const colorValue = numericState(hass, pipe.color) ?? numericState(hass, pipe.animation);
+    const colorValue = numericState(hass, colorSource(pipe.color, pipe.animation));
     const stops = resolveScale(pipe.color);
     const color = gateOpen
       ? (valueToColor(colorValue, stops) ?? 'var(--primary-color)')
@@ -450,7 +451,7 @@ export function renderHeaderChips(
         const icon = resolveTemplate(chip.icon, hass);
         let color: string | null = null;
         if (chip.color) {
-          const n = numericState(hass, chip.color) ?? numericState(hass, chip);
+          const n = numericState(hass, colorSource(chip.color, chip));
           color = valueToColor(n, resolveScale(chip.color));
         }
         return html`
