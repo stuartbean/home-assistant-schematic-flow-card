@@ -82,16 +82,27 @@ export class TemplateResults implements ReactiveController {
   }
 }
 
-function isTemplate(value: unknown): value is string {
-  return typeof value === 'string' && /\{[{%#]/.test(value);
+function isTemplate(value: string): boolean {
+  return /\{[{%#]/.test(value);
 }
 
 export function resolveTemplate(
   value: string | null | undefined,
   hass: HomeAssistant | null | undefined,
 ): string | null | undefined {
+  if (typeof value !== 'string') return value === null ? null : undefined;
   if (!hass || !('templateResults' in hass) || !(hass.templateResults instanceof TemplateResults)) {
     return value;
   }
   return isTemplate(value) ? hass.templateResults.get(value) : value;
+}
+
+export function resolveTemplateBoolean(
+  value: string | null | undefined,
+  hass: HomeAssistant | null | undefined,
+): boolean | undefined {
+  const normalized = resolveTemplate(value, hass)?.trim().toLowerCase() ?? '';
+  if (['true', 'yes', 'on', 'enable', '1'].includes(normalized)) return true;
+  if (['false', 'no', 'off', 'disable', '0'].includes(normalized)) return false;
+  return undefined;
 }

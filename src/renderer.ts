@@ -23,7 +23,7 @@ import {
   valueToAnimationDuration,
   valueToColor,
 } from './flow-engine.js';
-import { resolveTemplate } from './template-results.js';
+import { resolveTemplate, resolveTemplateBoolean } from './template-results.js';
 import type {
   Anchor,
   AnnotationConfig,
@@ -251,8 +251,9 @@ export function renderPipes(
       ? () => handlers.onMoreInfo(clickTarget)
       : undefined;
 
+    const reverse = animate && resolveTemplateBoolean(pipe.animation?.reverse, hass);
     const flowStyle = animate
-      ? `stroke: ${color}; animation-duration: ${duration!.toFixed(2)}s;`
+      ? `stroke: ${color}; animation-duration: ${duration!.toFixed(2)}s;${reverse ? ' animation-direction: reverse;' : ''}`
       : `stroke: ${color};`;
 
     return svg`

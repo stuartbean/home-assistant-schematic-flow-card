@@ -65,6 +65,7 @@ export interface AnimationBinding extends EntityState {
   min?: number;
   /** Value at which the animation runs at max speed. Required. */
   max: number;
+  reverse?: string;
 }
 
 /**
