@@ -2,6 +2,7 @@
 import type { TemplateResult } from 'lit';
 import { describe, expect, it } from 'vitest';
 
+import { createCardModel } from '../src/card-model.js';
 import { resolveFriendlyName } from '../src/flow-engine.js';
 import { renderAnnotations, renderHeaderChips, renderPipes } from '../src/renderer.js';
 import type { EntityDisplayInput, HomeAssistant, SchematicFlowCardConfig } from '../src/types.js';
@@ -65,7 +66,8 @@ describe('display fallbacks', () => {
       { ...pipe, id: 'explicit', color: { stops, entity: pressure } },
       { ...pipe, id: 'unavailable', color: { stops, entity: temp } },
     ];
-    const [inherited, explicit, unavailable] = renderPipes({ ...config, pipes }, hass, handlers);
+    const model = createCardModel({ ...config, pipes }, () => hass);
+    const [inherited, explicit, unavailable] = renderPipes(model.pipes, config.nodes, handlers);
     expect(inherited.values).toContainEqual(expect.stringContaining('stroke: #123456;'));
     expect(explicit.values).toContainEqual(expect.stringContaining('stroke: #abcdef;'));
     expect(unavailable.values).toContainEqual(expect.stringContaining('stroke: var(--primary-color);'));

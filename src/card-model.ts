@@ -96,11 +96,11 @@ export function createCardModel(config: SchematicFlowCardConfig, getHass: () => 
 
   function buildHeaderChip(input: string | HeaderChipConfig): HeaderChip {
     const chip = typeof input === 'string' ? { entity: input } : input;
-    return { ...buildLabel(chip), hide_value: chip.hide_value };
+    return Object.assign(buildLabel(chip), { hide_value: chip.hide_value });
   }
 
   function buildAnnotation(binding: AnnotationConfig): Annotation {
-    return { ...buildLabel(binding), at: binding.at };
+    return Object.assign(buildLabel(binding), { at: binding.at });
   }
 
   return {

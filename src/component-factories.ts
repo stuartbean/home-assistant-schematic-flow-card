@@ -1,6 +1,6 @@
 import {
   ANIMATION_MAX_DURATION_S, ANIMATION_MIN_DURATION_S, expandEntityDisplay, expandPipeLabel,
-  BUILT_IN_SCALES, mixColors,
+  BUILT_IN_SCALES, DEFAULT_ACTIVE_STATES, mixColors,
 } from './flow-engine.js';
 import { createEntity, createNumberValueEntity, createStringValueEntity, createTemplateResolver, type Entity, type ValueEntity } from './entity-model.js';
 import type {
@@ -62,6 +62,7 @@ export class Color implements EntityCardModel<ValueEntity<number | null | undefi
 }
 
 export interface Label extends EntityCardModel<ValueEntity<string | undefined>> {
+  readonly displayText: string;
   color?: Color;
 }
 
@@ -70,8 +71,13 @@ export interface PositionedLabel extends Label {
   offset?: number;
 }
 
-export interface Gate extends EntityCardModel {
-  active_states?: string[];
+export class Gate implements EntityCardModel {
+  constructor(readonly entity: Entity, readonly active_states: string[]) {}
+
+  get isOpen(): boolean {
+    const state = this.entity.state;
+    return this.entity.available === true && this.active_states.some(active => active === state);
+  }
 }
 
 export interface Control extends EntityCardModel {
@@ -109,19 +115,27 @@ export function createComponentFactories(getHass: () => HomeAssistant | undefine
         unit: binding.unit,
         icon: binding.icon,
       }, getHass),
+      get displayText() {
+        if (this.entity.available === false) return '-';
+        const value = this.entity.value;
+        if (value == null) return '-';
+        if (!value.trim() || !Number.isFinite(Number(value))) return value;
+        const unit = this.entity.unit;
+        return unit ? `${value} ${unit}` : value;
+      },
       color: buildColor(binding.color),
     };
   }
 
   function buildPositionedLabel(input: PipeLabelInput): PositionedLabel {
     const binding = expandPipeLabel(input);
-    return { ...buildLabel(binding), position: binding.position, offset: binding.offset };
+    return Object.assign(buildLabel(binding), { position: binding.position, offset: binding.offset });
   }
 
   function buildGate(input?: GateConfig): Gate | undefined {
-    if (input === undefined) return undefined;
+    if (!input) return undefined;
     const gate = typeof input === 'string' ? { entity: input } : input;
-    return { entity: createEntity({ entity: gate.entity }, getHass), active_states: gate.active_states };
+    return new Gate(createEntity({ entity: gate.entity }, getHass), gate.active_states ?? DEFAULT_ACTIVE_STATES);
   }
 
   function buildControl(input?: NodeControlInput): Control | undefined {

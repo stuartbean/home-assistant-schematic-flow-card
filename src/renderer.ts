@@ -7,22 +7,18 @@
 
 import { svg, html, nothing, type SVGTemplateResult, type TemplateResult } from 'lit';
 
-import { createCardModel } from './card-model.js';
+import type { Pipe, PositionedLabel } from './card-model.js';
 import {
   colorSource,
   expandEntityDisplay,
-  expandPipeLabel,
   getEntity,
   INACTIVE_COLOR,
   isEntityAvailable,
-  normalizeGate,
   numericState,
   resolveDisplayValue,
   resolveFriendlyName,
-  resolveGate,
   resolveScale,
   resolveUnit,
-  valueToAnimationDuration,
   valueToColor,
 } from './flow-engine.js';
 import { resolveTemplate } from './template-results.js';
@@ -35,7 +31,6 @@ import type {
   NodeConfig,
   NodeControl,
   NodeControlInput,
-  PipeConfig,
   Point,
   SchematicFlowCardConfig,
 } from './types.js';
@@ -123,7 +118,7 @@ export function autoAnchor(node: NodeConfig, target: Point): Anchor {
  * If no waypoints are given, we draw a simple two-segment orthogonal route.
  */
 export function pipePolyline(
-  pipe: Pick<PipeConfig, 'waypoints' | 'from_anchor' | 'to_anchor' | 'from_offset' | 'to_offset'>,
+  pipe: Pick<Pipe, 'waypoints' | 'from_anchor' | 'to_anchor' | 'from_offset' | 'to_offset'>,
   fromNode: NodeConfig,
   toNode: NodeConfig,
 ): Point[] {
@@ -220,36 +215,32 @@ export function pointAlongPolyline(points: Point[], t: number): Point {
 // ---------- pipes ----------
 
 export function renderPipes(
-  config: SchematicFlowCardConfig,
-  hass: HomeAssistant | null,
+  pipes: Pipe[],
+  nodes: Record<string, NodeConfig>,
   handlers: Handlers,
 ): SVGTemplateResult[] {
-  const defaults = config.defaults?.pipes ?? {};
-  const model = createCardModel(config, () => hass ?? undefined);
-  return config.pipes.map((rawPipe, index) => {
-    const pipe: PipeConfig = { ...defaults, ...rawPipe };
-    const pipeModel = model.pipes[index]!;
-    const fromNode = config.nodes[pipeModel.from];
-    const toNode = config.nodes[pipeModel.to];
+  return pipes.map((pipeModel) => {
+    const fromNode = nodes[pipeModel.from];
+    const toNode = nodes[pipeModel.to];
     if (!fromNode || !toNode) {
       return svg`<!-- pipe ${pipeModel.id} references missing node -->`;
     }
     const points = pipePolyline(pipeModel, fromNode, toNode);
     const d = polylineToPath(points);
 
-    const gateOpen = resolveGate(hass, pipe.gated_by);
+    const gateOpen = pipeModel.gated_by?.isOpen ?? true;
     let color = INACTIVE_COLOR;
     if (gateOpen) {
       const source = pipeModel.color?.entity ?? pipeModel.animation?.entity;
       color = pipeModel.color?.getCssColor(source?.value) ?? 'var(--primary-color)';
     }
 
-    const animValue = numericState(hass, pipe.animation);
-    const duration = gateOpen ? valueToAnimationDuration(animValue, pipe.animation) : null;
+    const animDuration = pipeModel.animation?.duration;
+    const duration = gateOpen ? animDuration : null;
     const animate = duration != null;
 
     const clickTarget =
-      pipe.color?.entity ?? pipe.animation?.entity ?? normalizeGate(pipe.gated_by)?.entity;
+      pipeModel.color?.entity?.id ?? pipeModel.animation?.entity.id ?? pipeModel.gated_by?.entity.id;
 
     const onClick = clickTarget
       ? () => handlers.onMoreInfo(clickTarget)
@@ -266,20 +257,18 @@ export function renderPipes(
          tabindex="0">
         <path class="pipe__track" d=${d} />
         <path class="pipe__flow" d=${d} style=${flowStyle} />
-        ${renderPipeLabels(pipe, points, hass)}
+        ${renderPipeLabels(pipeModel.labels, points)}
       </g>
     `;
   });
 }
 
 function renderPipeLabels(
-  pipe: PipeConfig,
+  labels: PositionedLabel[] | undefined,
   points: Point[],
-  hass: HomeAssistant | null,
 ): SVGTemplateResult[] | typeof nothing {
-  if (!pipe.labels || pipe.labels.length === 0) return nothing;
-  return pipe.labels.map((raw) => {
-    const label = expandPipeLabel(raw);
+  if (!labels?.length) return nothing;
+  return labels.map((label) => {
     const position = label.position ?? 'mid';
     const t =
       position === 'start'
@@ -291,14 +280,11 @@ function renderPipeLabels(
             : 0.5;
     const [cx, cy] = pointAlongPolyline(points, t);
     const dy = position === 'above' ? -14 : position === 'below' ? 18 : -14;
-    const value = resolveDisplayValue(label, hass);
-    const unit = resolveUnit(label, hass);
-    const text = unit ? `${value} ${unit}` : value;
     return svg`
       <g class="pipe-label" transform="translate(${cx}, ${cy + dy})">
         <rect class="pipe-label__bg" rx="6" ry="6"
               x="-28" y="-11" width="56" height="22" />
-        <text class="pipe-label__text" text-anchor="middle" dominant-baseline="central">${text}</text>
+        <text class="pipe-label__text" text-anchor="middle" dominant-baseline="central">${label.displayText}</text>
       </g>
     `;
   });

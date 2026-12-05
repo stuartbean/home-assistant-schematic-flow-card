@@ -2,6 +2,7 @@ import { LitElement, html, svg, nothing, type TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 
 import './editor.js';
+import { createCardModel } from './card-model.js';
 import { styles } from './styles.js';
 import { resolveTemplate, TemplateResults } from './template-results.js';
 import type { HomeAssistant, SchematicFlowCardConfig } from './types.js';
@@ -165,6 +166,7 @@ export class SchematicFlowCard extends LitElement {
     if (!this._config) return html`<ha-card></ha-card>`;
     const config = this._config;
     const hass = this.hass ? { ...this.hass, templateResults: this._templateResults } : null;
+    const model = createCardModel(config, () => hass ?? undefined);
     const { width, height } = config.canvas;
 
     return html`
@@ -179,7 +181,7 @@ export class SchematicFlowCard extends LitElement {
             xmlns="http://www.w3.org/2000/svg"
           >
             ${svg`
-              ${renderPipes(config, hass, this._handlers)}
+              ${renderPipes(model.pipes, config.nodes, this._handlers)}
               ${renderNodes(config, hass, this._handlers)}
               ${renderAnnotations(config.annotations, hass)}
             `}

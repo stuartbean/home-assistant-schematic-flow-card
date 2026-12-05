@@ -61,7 +61,7 @@ class StringValueEntity extends BaseEntity implements ValueEntity<string | undef
   }
 
   get value() {
-    if (this.valueConfig.value) return this.resolveTemplate(this.valueConfig.value);
+    if (this.valueConfig.value != null) return this.resolveTemplate(this.valueConfig.value);
     return this.state;
   }
 }

@@ -6,6 +6,11 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- Fixed label unit formatting when the entity state or displayed value is invalid. Only numeric readings receive a unit.
+- Fixed whitespace-only entity states being treated as zero for pipe animation and color readings.
+
 ## [0.1.0] — initial release
 
 ### Added
