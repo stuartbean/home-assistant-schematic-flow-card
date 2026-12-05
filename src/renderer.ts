@@ -240,11 +240,8 @@ export function renderPipes(
     const gateOpen = resolveGate(hass, pipe.gated_by);
     let color = INACTIVE_COLOR;
     if (gateOpen) {
-      const current = pipeModel.color?.currentCssColor;
-      const stroke = current === undefined
-        ? pipeModel.color?.getCssColor(pipeModel.animation?.entity.value ?? null)
-        : current;
-      color = stroke ?? 'var(--primary-color)';
+      const source = pipeModel.color?.entity ?? pipeModel.animation?.entity;
+      color = pipeModel.color?.getCssColor(source?.value) ?? 'var(--primary-color)';
     }
 
     const animValue = numericState(hass, pipe.animation);

@@ -8,7 +8,7 @@ import type {
   NodeControlInput, PipeLabelInput,
 } from './types.js';
 
-export interface EntityCardModel<TEntity extends Entity = Entity> {
+export interface EntityCardModel<TEntity extends Entity | undefined = Entity> {
   readonly entity: TEntity;
 }
 
@@ -29,27 +29,20 @@ export class Animation implements EntityCardModel<ValueEntity<number | null | un
   }
 }
 
-export class Color implements EntityCardModel<ValueEntity<number | null | undefined>> {
+export class Color implements EntityCardModel<ValueEntity<number | null | undefined> | undefined> {
   constructor(
-    readonly entity: ValueEntity<number | null | undefined>,
-    private readonly scaleName: ColorBinding['scale'],
-    readonly stops: ColorBinding['stops'],
+    readonly scale: ColorStop[],
+    readonly entity: ValueEntity<number | null | undefined> | undefined,
+    readonly stops?: ColorStop[],
   ) {}
 
-  get scale(): ColorStop[] | null {
-    if (this.stops?.length) return this.stops;
-    const name = this.scaleName === 'auto' || this.scaleName === undefined ? 'temperature' : this.scaleName;
-    return BUILT_IN_SCALES[name] ?? null;
+  get currentCssColor(): string | null {
+    return this.getCssColor(this.entity?.value);
   }
 
-  get currentCssColor(): string | null | undefined {
-    const value = this.entity.value;
-    return value === undefined ? undefined : this.getCssColor(value);
-  }
-
-  getCssColor(value: number | null): string | null {
+  getCssColor(value?: number | null): string | null {
     const scale = this.scale;
-    if (value == null || scale == null) return null;
+    if (value == null) return null;
 
     const first = scale[0]!;
     const last = scale[scale.length - 1]!;
@@ -95,7 +88,15 @@ export function createComponentFactories(getHass: () => HomeAssistant | undefine
 
   function buildColor(binding?: ColorBinding): Color | undefined {
     if (!binding) return undefined;
-    return new Color(createNumberValueEntity(binding, getHass), binding.scale, binding.stops);
+    const stops = binding.stops?.length ? binding.stops : undefined;
+    const name = binding.scale === 'auto' || binding.scale === undefined ? 'temperature' : binding.scale;
+    const scale = stops ?? BUILT_IN_SCALES[name];
+    if (!scale?.length) return undefined;
+
+    const entity = binding.entity?.trim() || binding.value?.trim()
+      ? createNumberValueEntity(binding, getHass)
+      : undefined;
+    return new Color(scale, entity, stops);
   }
 
   function buildLabel(input: EntityDisplayInput): Label {
