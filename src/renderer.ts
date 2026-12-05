@@ -7,6 +7,7 @@
 
 import { svg, html, nothing, type SVGTemplateResult, type TemplateResult } from 'lit';
 
+import { createCardModel } from './card-model.js';
 import {
   colorSource,
   expandEntityDisplay,
@@ -122,7 +123,7 @@ export function autoAnchor(node: NodeConfig, target: Point): Anchor {
  * If no waypoints are given, we draw a simple two-segment orthogonal route.
  */
 export function pipePolyline(
-  pipe: PipeConfig,
+  pipe: Pick<PipeConfig, 'waypoints' | 'from_anchor' | 'to_anchor' | 'from_offset' | 'to_offset'>,
   fromNode: NodeConfig,
   toNode: NodeConfig,
 ): Point[] {
@@ -224,22 +225,27 @@ export function renderPipes(
   handlers: Handlers,
 ): SVGTemplateResult[] {
   const defaults = config.defaults?.pipes ?? {};
-  return config.pipes.map((rawPipe) => {
+  const model = createCardModel(config, () => hass ?? undefined);
+  return config.pipes.map((rawPipe, index) => {
     const pipe: PipeConfig = { ...defaults, ...rawPipe };
-    const fromNode = config.nodes[pipe.from];
-    const toNode = config.nodes[pipe.to];
+    const pipeModel = model.pipes[index]!;
+    const fromNode = config.nodes[pipeModel.from];
+    const toNode = config.nodes[pipeModel.to];
     if (!fromNode || !toNode) {
-      return svg`<!-- pipe ${pipe.id} references missing node -->`;
+      return svg`<!-- pipe ${pipeModel.id} references missing node -->`;
     }
-    const points = pipePolyline(pipe, fromNode, toNode);
+    const points = pipePolyline(pipeModel, fromNode, toNode);
     const d = polylineToPath(points);
 
     const gateOpen = resolveGate(hass, pipe.gated_by);
-    const colorValue = numericState(hass, colorSource(pipe.color, pipe.animation));
-    const stops = resolveScale(pipe.color);
-    const color = gateOpen
-      ? (valueToColor(colorValue, stops) ?? 'var(--primary-color)')
-      : INACTIVE_COLOR;
+    let color = INACTIVE_COLOR;
+    if (gateOpen) {
+      const current = pipeModel.color?.currentCssColor;
+      const stroke = current === undefined
+        ? pipeModel.color?.getCssColor(pipeModel.animation?.entity.value ?? null)
+        : current;
+      color = stroke ?? 'var(--primary-color)';
+    }
 
     const animValue = numericState(hass, pipe.animation);
     const duration = gateOpen ? valueToAnimationDuration(animValue, pipe.animation) : null;
